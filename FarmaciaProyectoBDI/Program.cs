@@ -36,44 +36,34 @@ while (!salir)
 
     switch (opcion)
     {
-        case "1":
-            RegistrarProveedor(connection);
+        case "1": RegistrarProveedor(connection);
             break;
 
-        case "2":
-            ListarProveedores(connection);
+        case "2": ListarProveedores(connection);
             break;
 
-        case "3":
-            RegistrarMedicamento(connection);
+        case "3": RegistrarMedicamento(connection);
             break;
 
-        case "4":
-            ListarMedicamentos(connection);
+        case "4": ListarMedicamentos(connection);
             break;
 
-        case "5":
-            RegistrarVenta(connection);
+        case "5": RegistrarVenta(connection);
             break;
 
-        case "6":
-            ListarVentas(connection);
+        case "6": ListarVentas(connection);
             break;
 
-        case "7":
-            MostrarTotalMedicamentos(connection);
+        case "7": MostrarTotalMedicamentos(connection);
             break;
 
-        case "8":
-            ListarMedicamentosVendidos(connection);
+        case "8": ListarMedicamentosVendidos(connection);
             break;
 
-        case "9":
-            EditarProveedor(connection);
+        case "9": EditarProveedor(connection);
             break;
 
-        case "10":
-            EditarMedicamento(connection);
+        case "10": EditarMedicamento(connection);
             break;
 
         case "0":
@@ -81,8 +71,7 @@ while (!salir)
             Console.WriteLine("Saliendo del sistema...");
             break;
 
-        default:
-            Console.WriteLine("Opción no válida.");
+        default: Console.WriteLine("Opción no válida.");
             break;
     }
 }
@@ -149,9 +138,7 @@ static void ListarProveedores(SqliteConnection connection)
         );
     }
 
-    if (!hayDatos)
-    {
-        Console.WriteLine("No hay proveedores registrados.");
+    if (!hayDatos) { Console.WriteLine("No hay proveedores registrados.");
     }
 }
 
@@ -205,14 +192,10 @@ static void EditarProveedor(SqliteConnection connection)
     string telefonoNuevo = Console.ReadLine() ?? "";
 
     // CONSERVAR DATOS ANTERIORES
-    if (string.IsNullOrWhiteSpace(nombreNuevo))
-    {
-        nombreNuevo = nombreActual;
+    if (string.IsNullOrWhiteSpace(nombreNuevo)) { nombreNuevo = nombreActual;
     }
 
-    if (string.IsNullOrWhiteSpace(telefonoNuevo))
-    {
-        telefonoNuevo = telefonoActual;
+    if (string.IsNullOrWhiteSpace(telefonoNuevo)) { telefonoNuevo = telefonoActual;
     }
 
     // ACTUALIZAR PROVEEDOR
@@ -312,9 +295,7 @@ static void ListarMedicamentos(SqliteConnection connection)
         );
     }
 
-    if (!hayDatos)
-    {
-        Console.WriteLine("No hay medicamentos registrados.");
+    if (!hayDatos) { Console.WriteLine("No hay medicamentos registrados.");
     }
 }
 
@@ -380,14 +361,10 @@ static void EditarMedicamento(SqliteConnection connection)
     string entradaStock = Console.ReadLine() ?? "";
 
     // CONSERVAR DATOS ANTERIORES
-    if (string.IsNullOrWhiteSpace(nombreNuevo))
-    {
-        nombreNuevo = nombreActual;
+    if (string.IsNullOrWhiteSpace(nombreNuevo)) { nombreNuevo = nombreActual;
     }
 
-    if (string.IsNullOrWhiteSpace(tipoNuevo))
-    {
-        tipoNuevo = tipoActual;
+    if (string.IsNullOrWhiteSpace(tipoNuevo)) { tipoNuevo = tipoActual;
     }
 
     // VALIDAR PRECIO
@@ -634,9 +611,7 @@ static void ListarVentas(SqliteConnection connection)
         );
     }
 
-    if (!hayDatos)
-    {
-        Console.WriteLine("No hay ventas registradas.");
+    if (!hayDatos) { Console.WriteLine("No hay ventas registradas.");
     }
 }
 
@@ -690,8 +665,6 @@ static void ListarMedicamentosVendidos(SqliteConnection connection)
         );
     }
 
-    if (!hayDatos)
-    {
-        Console.WriteLine("No hay medicamentos vendidos.");
+    if (!hayDatos) { Console.WriteLine("No hay medicamentos vendidos.");
     }
 }
