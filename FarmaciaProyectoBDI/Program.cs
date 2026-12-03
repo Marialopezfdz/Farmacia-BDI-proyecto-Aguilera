@@ -2,95 +2,118 @@ using Microsoft.Data.Sqlite;
 using SQLitePCL;
 using System.Globalization;
 
-// INICIALIZAR SQLITE
 Batteries.Init();
 
-// CONECTAR A LA BASE DE DATOS
 using var connection = new SqliteConnection("Data Source=farmacia.db");
-connection.Open();
 
-Console.WriteLine("Conexion exitosa a farmacia");
-
-InicializarBaseDeDatos(connection);
-
-bool salir = false;
-
-while (!salir)
+try
 {
-    Console.WriteLine("\n=== SISTEMA FARMACIA ===");
-    Console.WriteLine("1. Registrar proveedor");
-    Console.WriteLine("2. Listar proveedores");
-    Console.WriteLine("3. Registrar medicamento");
-    Console.WriteLine("4. Listar medicamentos");
-    Console.WriteLine("5. Registrar venta");
-    Console.WriteLine("6. Listar ventas");
-    Console.WriteLine("7. Contar medicamentos");
-    Console.WriteLine("8. Mostrar cada medicamento vendido");
-    Console.WriteLine("9. Editar proveedor");
-    Console.WriteLine("10. Editar medicamento");
-    Console.WriteLine("0. Salir");
+    connection.Open();
 
-    Console.Write("Elige una opción: ");
+    Console.WriteLine("Conexion exitosa a farmacia.");
 
-    string? opcion = Console.ReadLine();
+    InicializarBaseDeDatos(connection);
 
-    switch (opcion)
+    bool salir = false;
+
+    while (!salir)
     {
-        case "1": RegistrarProveedor(connection);
-            break;
+        Console.WriteLine("\n=================================");
+        Console.WriteLine("       SISTEMA FARMACIA");
+        Console.WriteLine("=================================");
+        Console.WriteLine("1. Registrar proveedor");
+        Console.WriteLine("2. Listar proveedores");
+        Console.WriteLine("3. Registrar medicamento");
+        Console.WriteLine("4. Listar medicamentos");
+        Console.WriteLine("5. Registrar venta");
+        Console.WriteLine("6. Listar ventas");
+        Console.WriteLine("7. Contar medicamentos");
+        Console.WriteLine("8. Mostrar medicamentos vendidos");
+        Console.WriteLine("9. Editar proveedor");
+        Console.WriteLine("10. Editar medicamento");
+        Console.WriteLine("11. Eliminar proveedor");
+        Console.WriteLine("12. Eliminar medicamento");
+        Console.WriteLine("0. Salir");
+        Console.WriteLine("=================================");
+        Console.Write("Elige una opcion: ");
 
-        case "2": ListarProveedores(connection);
-            break;
+        string? opcion = Console.ReadLine();
 
-        case "3": RegistrarMedicamento(connection);
-            break;
+        try
+        {
+            switch (opcion)
+            {
+                case "1": RegistrarProveedor(connection);
+                    break;
 
-        case "4": ListarMedicamentos(connection);
-            break;
+                case "2": ListarProveedores(connection);
+                    break;
 
-        case "5": RegistrarVenta(connection);
-            break;
+                case "3": RegistrarMedicamento(connection);
+                    break;
 
-        case "6": ListarVentas(connection);
-            break;
+                case "4": ListarMedicamentos(connection);
+                    break;
 
-        case "7": MostrarTotalMedicamentos(connection);
-            break;
+                case "5": RegistrarVenta(connection);
+                    break;
 
-        case "8": ListarMedicamentosVendidos(connection);
-            break;
+                case "6": ListarVentas(connection);
+                    break;
 
-        case "9": EditarProveedor(connection);
-            break;
+                case "7": MostrarTotalMedicamentos(connection);
+                    break;
 
-        case "10": EditarMedicamento(connection);
-            break;
+                case "8": ListarMedicamentosVendidos(connection);
+                    break;
 
-        case "0":
-            salir = true;
-            Console.WriteLine("Saliendo del sistema...");
-            break;
+                case "9": EditarProveedor(connection);
+                    break;
 
-        default: Console.WriteLine("Opción no válida.");
-            break;
+                case "10": EditarMedicamento(connection);
+                    break;
+
+                case "11": EliminarProveedor(connection);
+                    break;
+
+                case "12": EliminarMedicamento(connection);
+                    break;
+
+                case "0":
+                    salir = true;
+                    Console.WriteLine("Saliendo del sistema...");
+                    break;
+
+                default: Console.WriteLine("Opcion no valida.");
+                break;
+            }
+        } catch (SqliteException ex) { Console.WriteLine($"Error de SQLite: {ex.Message}");
+        } catch (Exception ex) { Console.WriteLine($"Error inesperado: {ex.Message}");
+        }
     }
+} catch (SqliteException ex) { Console.WriteLine($"Error de conexion o de base de datos SQLite: {ex.Message}");
+} catch (Exception ex) { Console.WriteLine($"Error al iniciar el programa: {ex.Message}");
 }
 
 // INICIALIZAR BASE DE DATOS
+
 static void InicializarBaseDeDatos(SqliteConnection connection)
 {
     using var cmd = connection.CreateCommand();
+
     cmd.CommandText = "PRAGMA foreign_keys = ON;";
+
     cmd.ExecuteNonQuery();
 }
 
-// REGISTRAR PROVEEDOR
+// 1. REGISTRAR PROVEEDOR
+
 static void RegistrarProveedor(SqliteConnection connection)
 {
     Console.Write("\nNombre del proveedor: ");
     string nombre = Console.ReadLine() ?? "";
 
-    Console.Write("Teléfono: ");
+    Console.Write("Telefono: ");
     string telefono = Console.ReadLine() ?? "";
 
     if (string.IsNullOrWhiteSpace(nombre))
@@ -113,7 +136,8 @@ static void RegistrarProveedor(SqliteConnection connection)
     Console.WriteLine("Proveedor registrado correctamente.");
 }
 
-// LISTAR PROVEEDORES
+// 2. LISTAR PROVEEDORES
+
 static void ListarProveedores(SqliteConnection connection)
 {
     using var cmd = connection.CreateCommand();
@@ -125,7 +149,7 @@ static void ListarProveedores(SqliteConnection connection)
 
     using var reader = cmd.ExecuteReader();
 
-    Console.WriteLine("\n--- PROVEEDORES ---");
+    Console.WriteLine("\n--- LISTA DE PROVEEDORES ---");
 
     bool hayDatos = false;
 
@@ -134,7 +158,9 @@ static void ListarProveedores(SqliteConnection connection)
         hayDatos = true;
 
         Console.WriteLine(
-            $"{reader.GetInt32(0)} | {reader.GetString(1)} | {reader.GetString(2)}"
+            $"{reader.GetInt32(0)} | " +
+            $"{reader.GetString(1)} | " +
+            $"{reader.GetString(2)}"
         );
     }
 
@@ -142,21 +168,108 @@ static void ListarProveedores(SqliteConnection connection)
     }
 }
 
-// EDITAR PROVEEDOR
+// 3. REGISTRAR MEDICAMENTO
+
+static void RegistrarMedicamento(SqliteConnection connection)
+{
+    Console.Write("\nNombre del medicamento: ");
+    string nombre = Console.ReadLine() ?? "";
+
+    Console.Write("Tipo: ");
+    string tipo = Console.ReadLine() ?? "";
+
+    if (string.IsNullOrWhiteSpace(nombre))
+    {
+        Console.WriteLine("El nombre es obligatorio.");
+        return;
+    }
+
+    Console.Write("Precio: ");
+
+    if (!double.TryParse(
+        Console.ReadLine(),
+        NumberStyles.Any,
+        CultureInfo.CurrentCulture,
+        out double precio) || precio < 0)
+    {
+        Console.WriteLine("Precio no valido.");
+        return;
+    }
+
+    Console.Write("Stock inicial: ");
+
+    if (!int.TryParse(Console.ReadLine(), out int stock)
+        || stock < 0)
+    {
+        Console.WriteLine("Stock no valido.");
+        return;
+    }
+
+    using var cmd = connection.CreateCommand();
+
+    cmd.CommandText = @"
+        INSERT INTO Medicamento (nombre, tipo, precio, stock)
+        VALUES ($nombre, $tipo, $precio, $stock);";
+
+    cmd.Parameters.AddWithValue("$nombre", nombre);
+    cmd.Parameters.AddWithValue("$tipo", tipo);
+    cmd.Parameters.AddWithValue("$precio", precio);
+    cmd.Parameters.AddWithValue("$stock", stock);
+
+    cmd.ExecuteNonQuery();
+
+    Console.WriteLine("Medicamento registrado correctamente.");
+}
+
+// 4. LISTAR MEDICAMENTOS
+
+static void ListarMedicamentos(SqliteConnection connection)
+{
+    using var cmd = connection.CreateCommand();
+
+    cmd.CommandText = @"
+        SELECT id_medicamento, nombre, tipo, precio, stock
+        FROM Medicamento
+        ORDER BY id_medicamento;";
+
+    using var reader = cmd.ExecuteReader();
+
+    Console.WriteLine("\n--- LISTA DE MEDICAMENTOS ---");
+
+    bool hayDatos = false;
+
+    while (reader.Read())
+    {
+        hayDatos = true;
+
+        Console.WriteLine(
+            $"{reader.GetInt32(0)} | " +
+            $"{reader.GetString(1)} | " +
+            $"{reader.GetString(2)} | " +
+            $"${reader.GetDouble(3):0.00} | " +
+            $"Stock: {reader.GetInt32(4)}"
+        );
+    }
+
+    if (!hayDatos) { Console.WriteLine("No hay medicamentos registrados.");
+    }
+}
+
+// 5. EDITAR PROVEEDOR
+
 static void EditarProveedor(SqliteConnection connection)
 {
     Console.Write("\nID del proveedor que deseas editar: ");
 
     if (!int.TryParse(Console.ReadLine(), out int id))
     {
-        Console.WriteLine("ID no válido.");
+        Console.WriteLine("ID no valido.");
         return;
     }
 
     string nombreActual;
     string telefonoActual;
 
-    // BUSCAR PROVEEDOR
     using (var consulta = connection.CreateCommand())
     {
         consulta.CommandText = @"
@@ -178,135 +291,50 @@ static void EditarProveedor(SqliteConnection connection)
         telefonoActual = reader.GetString(1);
     }
 
-    Console.WriteLine("\n--- DATOS ACTUALES DEL PROVEEDOR ---");
+    Console.WriteLine("\n--- DATOS ACTUALES ---");
     Console.WriteLine($"Nombre: {nombreActual}");
-    Console.WriteLine($"Teléfono: {telefonoActual}");
+    Console.WriteLine($"Telefono: {telefonoActual}");
 
-    Console.WriteLine("\nIntroduce los nuevos datos.");
-    Console.WriteLine("Presiona ENTER para conservar el dato actual.");
+    Console.WriteLine("\nPresiona ENTER para conservar el dato actual.");
 
     Console.Write("Nuevo nombre: ");
     string nombreNuevo = Console.ReadLine() ?? "";
 
-    Console.Write("Nuevo teléfono: ");
+    Console.Write("Nuevo telefono: ");
     string telefonoNuevo = Console.ReadLine() ?? "";
 
-    // CONSERVAR DATOS ANTERIORES
-    if (string.IsNullOrWhiteSpace(nombreNuevo)) { nombreNuevo = nombreActual;
-    }
+    if (string.IsNullOrWhiteSpace(nombreNuevo))
+        nombreNuevo = nombreActual;
 
-    if (string.IsNullOrWhiteSpace(telefonoNuevo)) { telefonoNuevo = telefonoActual;
-    }
-
-    // ACTUALIZAR PROVEEDOR
-    using (var cmd = connection.CreateCommand())
-    {
-        cmd.CommandText = @"
-            UPDATE Proveedor
-            SET nombre = $nombre,
-                telefono = $telefono
-            WHERE id_proveedor = $id;";
-
-        cmd.Parameters.AddWithValue("$nombre", nombreNuevo);
-        cmd.Parameters.AddWithValue("$telefono", telefonoNuevo);
-        cmd.Parameters.AddWithValue("$id", id);
-
-        cmd.ExecuteNonQuery();
-    }
-
-    Console.WriteLine("\nProveedor actualizado correctamente.");
-}
-
-// REGISTRAR MEDICAMENTO
-static void RegistrarMedicamento(SqliteConnection connection)
-{
-    Console.Write("\nNombre del medicamento: ");
-    string nombre = Console.ReadLine() ?? "";
-
-    Console.Write("Tipo: ");
-    string tipo = Console.ReadLine() ?? "";
-
-    Console.Write("Precio: ");
-
-    if (!double.TryParse(
-        Console.ReadLine(),
-        NumberStyles.Any,
-        CultureInfo.CurrentCulture,
-        out double precio) || precio < 0)
-    {
-        Console.WriteLine("Precio no válido.");
-        return;
-    }
-
-    Console.Write("Stock inicial: ");
-
-    if (!int.TryParse(Console.ReadLine(), out int stock) || stock < 0)
-    {
-        Console.WriteLine("Stock no válido.");
-        return;
-    }
-
-    if (string.IsNullOrWhiteSpace(nombre))
-    {
-        Console.WriteLine("El nombre del medicamento es obligatorio.");
-        return;
-    }
+    if (string.IsNullOrWhiteSpace(telefonoNuevo))
+        telefonoNuevo = telefonoActual;
 
     using var cmd = connection.CreateCommand();
 
     cmd.CommandText = @"
-        INSERT INTO Medicamento (nombre, tipo, precio, stock)
-        VALUES ($nombre, $tipo, $precio, $stock);";
+        UPDATE Proveedor
+        SET nombre = $nombre,
+            telefono = $telefono
+        WHERE id_proveedor = $id;";
 
-    cmd.Parameters.AddWithValue("$nombre", nombre);
-    cmd.Parameters.AddWithValue("$tipo", tipo);
-    cmd.Parameters.AddWithValue("$precio", precio);
-    cmd.Parameters.AddWithValue("$stock", stock);
+    cmd.Parameters.AddWithValue("$nombre", nombreNuevo);
+    cmd.Parameters.AddWithValue("$telefono", telefonoNuevo);
+    cmd.Parameters.AddWithValue("$id", id);
 
     cmd.ExecuteNonQuery();
 
-    Console.WriteLine("Medicamento registrado correctamente.");
+    Console.WriteLine("Proveedor actualizado correctamente.");
 }
 
-// LISTAR MEDICAMENTOS
-static void ListarMedicamentos(SqliteConnection connection)
-{
-    using var cmd = connection.CreateCommand();
+// 6. EDITAR MEDICAMENTO
 
-    cmd.CommandText = @"
-        SELECT id_medicamento, nombre, tipo, precio, stock
-        FROM Medicamento
-        ORDER BY id_medicamento;";
-
-    using var reader = cmd.ExecuteReader();
-
-    Console.WriteLine("\n--- MEDICAMENTOS ---");
-
-    bool hayDatos = false;
-
-    while (reader.Read())
-    {
-        hayDatos = true;
-
-        Console.WriteLine(
-            $"{reader.GetInt32(0)} | {reader.GetString(1)} | " +
-            $"{reader.GetString(2)} | ${reader.GetDouble(3):0.00} | " +
-            $"Stock: {reader.GetInt32(4)}"
-        );
-    }
-
-    if (!hayDatos) { Console.WriteLine("No hay medicamentos registrados.");
-    }
-}
-
-// EDITAR MEDICAMENTO
 static void EditarMedicamento(SqliteConnection connection)
 {
     Console.Write("\nID del medicamento que deseas editar: ");
 
     if (!int.TryParse(Console.ReadLine(), out int id))
     {
-        Console.WriteLine("ID no válido.");
+        Console.WriteLine("ID no valido.");
         return;
     }
 
@@ -315,7 +343,6 @@ static void EditarMedicamento(SqliteConnection connection)
     double precioActual;
     int stockActual;
 
-    // BUSCAR MEDICAMENTO
     using (var consulta = connection.CreateCommand())
     {
         consulta.CommandText = @"
@@ -339,14 +366,13 @@ static void EditarMedicamento(SqliteConnection connection)
         stockActual = reader.GetInt32(3);
     }
 
-    Console.WriteLine("\n--- DATOS ACTUALES DEL MEDICAMENTO ---");
+    Console.WriteLine("\n--- DATOS ACTUALES ---");
     Console.WriteLine($"Nombre: {nombreActual}");
     Console.WriteLine($"Tipo: {tipoActual}");
     Console.WriteLine($"Precio: ${precioActual:0.00}");
     Console.WriteLine($"Stock: {stockActual}");
 
-    Console.WriteLine("\nIntroduce los nuevos datos.");
-    Console.WriteLine("Presiona ENTER para conservar el dato actual.");
+    Console.WriteLine("\nPresiona ENTER para conservar el dato actual.");
 
     Console.Write("Nuevo nombre: ");
     string nombreNuevo = Console.ReadLine() ?? "";
@@ -360,14 +386,12 @@ static void EditarMedicamento(SqliteConnection connection)
     Console.Write("Nuevo stock: ");
     string entradaStock = Console.ReadLine() ?? "";
 
-    // CONSERVAR DATOS ANTERIORES
-    if (string.IsNullOrWhiteSpace(nombreNuevo)) { nombreNuevo = nombreActual;
-    }
+    if (string.IsNullOrWhiteSpace(nombreNuevo))
+        nombreNuevo = nombreActual;
 
-    if (string.IsNullOrWhiteSpace(tipoNuevo)) { tipoNuevo = tipoActual;
-    }
+    if (string.IsNullOrWhiteSpace(tipoNuevo))
+        tipoNuevo = tipoActual;
 
-    // VALIDAR PRECIO
     double precioNuevo = precioActual;
 
     if (!string.IsNullOrWhiteSpace(entradaPrecio))
@@ -378,50 +402,123 @@ static void EditarMedicamento(SqliteConnection connection)
             CultureInfo.CurrentCulture,
             out precioNuevo) || precioNuevo < 0)
         {
-            Console.WriteLine("Precio no válido. No se realizaron cambios.");
+            Console.WriteLine("Precio no valido. No se realizaron cambios.");
             return;
         }
     }
 
-    // VALIDAR STOCK
     int stockNuevo = stockActual;
 
     if (!string.IsNullOrWhiteSpace(entradaStock))
     {
-        if (!int.TryParse(entradaStock, out stockNuevo) || stockNuevo < 0)
+        if (!int.TryParse(entradaStock, out stockNuevo)
+            || stockNuevo < 0)
         {
-            Console.WriteLine("Stock no válido. No se realizaron cambios.");
+            Console.WriteLine("Stock no valido. No se realizaron cambios.");
             return;
         }
     }
 
-    // ACTUALIZAR MEDICAMENTO
-    using (var cmd = connection.CreateCommand())
-    {
-        cmd.CommandText = @"
-            UPDATE Medicamento
-            SET nombre = $nombre,
-                tipo = $tipo,
-                precio = $precio,
-                stock = $stock
-            WHERE id_medicamento = $id;";
+    using var cmd = connection.CreateCommand();
 
-        cmd.Parameters.AddWithValue("$nombre", nombreNuevo);
-        cmd.Parameters.AddWithValue("$tipo", tipoNuevo);
-        cmd.Parameters.AddWithValue("$precio", precioNuevo);
-        cmd.Parameters.AddWithValue("$stock", stockNuevo);
-        cmd.Parameters.AddWithValue("$id", id);
+    cmd.CommandText = @"
+        UPDATE Medicamento
+        SET nombre = $nombre,
+            tipo = $tipo,
+            precio = $precio,
+            stock = $stock
+        WHERE id_medicamento = $id;";
 
-        cmd.ExecuteNonQuery();
-    }
+    cmd.Parameters.AddWithValue("$nombre", nombreNuevo);
+    cmd.Parameters.AddWithValue("$tipo", tipoNuevo);
+    cmd.Parameters.AddWithValue("$precio", precioNuevo);
+    cmd.Parameters.AddWithValue("$stock", stockNuevo);
+    cmd.Parameters.AddWithValue("$id", id);
 
-    Console.WriteLine("\nMedicamento actualizado correctamente.");
+    cmd.ExecuteNonQuery();
+
+    Console.WriteLine("Medicamento actualizado correctamente.");
 }
 
-// REGISTRAR VENTA
+// 7. ELIMINAR PROVEEDOR
+
+static void EliminarProveedor(SqliteConnection connection)
+{
+    Console.Write("\nID del proveedor que deseas eliminar: ");
+
+    if (!int.TryParse(Console.ReadLine(), out int id))
+    {
+        Console.WriteLine("ID no valido.");
+        return;
+    }
+
+    Console.Write("¿Estas seguro de eliminarlo? (S/N): ");
+
+    string confirmacion = Console.ReadLine() ?? "";
+
+    if (confirmacion.Trim().ToUpperInvariant() != "S")
+    {
+        Console.WriteLine("Operacion cancelada.");
+        return;
+    }
+
+    using var cmd = connection.CreateCommand();
+
+    cmd.CommandText = @"
+        DELETE FROM Proveedor
+        WHERE id_proveedor = $id;";
+
+    cmd.Parameters.AddWithValue("$id", id);
+
+    int filas = cmd.ExecuteNonQuery();
+
+    if (filas > 0) { Console.WriteLine("Proveedor eliminado correctamente.");
+    } else { Console.WriteLine("No existe un proveedor con ese ID.");
+    }
+}
+
+// 8. ELIMINAR MEDICAMENTO
+
+static void EliminarMedicamento(SqliteConnection connection)
+{
+    Console.Write("\nID del medicamento que deseas eliminar: ");
+
+    if (!int.TryParse(Console.ReadLine(), out int id))
+    {
+        Console.WriteLine("ID no valido.");
+        return;
+    }
+
+    Console.Write("¿Estas seguro de eliminarlo? (S/N): ");
+
+    string confirmacion = Console.ReadLine() ?? "";
+
+    if (confirmacion.Trim().ToUpperInvariant() != "S")
+    {
+        Console.WriteLine("Operacion cancelada.");
+        return;
+    }
+
+    using var cmd = connection.CreateCommand();
+
+    cmd.CommandText = @"
+        DELETE FROM Medicamento
+        WHERE id_medicamento = $id;";
+
+    cmd.Parameters.AddWithValue("$id", id);
+
+    int filas = cmd.ExecuteNonQuery();
+
+    if (filas > 0) { Console.WriteLine("Medicamento eliminado correctamente.");
+    } else { Console.WriteLine("No existe un medicamento con ese ID.");
+    }
+}
+
+// 9. REGISTRAR VENTA CON TRANSACCION
+
 static void RegistrarVenta(SqliteConnection connection)
 {
-    Console.Write("\nFecha (YYYY-MM-DD, Enter para hoy): ");
+    Console.Write("\nFecha (YYYY-MM-DD, ENTER para hoy): ");
 
     string? entradaFecha = Console.ReadLine();
 
@@ -436,7 +533,7 @@ static void RegistrarVenta(SqliteConnection connection)
         DateTimeStyles.None,
         out _))
     {
-        Console.WriteLine("Fecha no válida.");
+        Console.WriteLine("Fecha no valida.");
         return;
     }
 
@@ -444,33 +541,35 @@ static void RegistrarVenta(SqliteConnection connection)
 
     if (!int.TryParse(Console.ReadLine(), out int idMedicamento))
     {
-        Console.WriteLine("ID de medicamento no válido.");
+        Console.WriteLine("ID de medicamento no valido.");
         return;
     }
 
     Console.Write("Cantidad: ");
 
-    if (!int.TryParse(Console.ReadLine(), out int cantidad) || cantidad <= 0)
+    if (!int.TryParse(Console.ReadLine(), out int cantidad)
+        || cantidad <= 0)
     {
-        Console.WriteLine("La cantidad debe ser mayor que 0.");
+        Console.WriteLine("La cantidad debe ser mayor que cero.");
         return;
     }
 
-    double precioUnitario = 0;
-    int stockActual = 0;
-    string nombreMedicamento = "";
+    double precioUnitario;
+    int stockActual;
+    string nombreMedicamento;
 
     // CONSULTAR MEDICAMENTO
-    using (var consultaCmd = connection.CreateCommand())
+
+    using (var consulta = connection.CreateCommand())
     {
-        consultaCmd.CommandText = @"
+        consulta.CommandText = @"
             SELECT nombre, precio, stock
             FROM Medicamento
             WHERE id_medicamento = $id;";
 
-        consultaCmd.Parameters.AddWithValue("$id", idMedicamento);
+        consulta.Parameters.AddWithValue("$id", idMedicamento);
 
-        using var reader = consultaCmd.ExecuteReader();
+        using var reader = consulta.ExecuteReader();
 
         if (!reader.Read())
         {
@@ -484,6 +583,7 @@ static void RegistrarVenta(SqliteConnection connection)
     }
 
     // COMPROBAR STOCK
+
     if (cantidad > stockActual)
     {
         Console.WriteLine(
@@ -496,12 +596,15 @@ static void RegistrarVenta(SqliteConnection connection)
 
     double totalVenta = cantidad * precioUnitario;
 
-    // REGISTRAR VENTA Y DETALLE DE FORMA ATÓMICA
+    // INICIAR TRANSACCION
+
     using var transaction = connection.BeginTransaction();
 
     try
     {
         long idVenta;
+
+        // INSERTAR VENTA
 
         using (var ventaCmd = connection.CreateCommand())
         {
@@ -516,8 +619,12 @@ static void RegistrarVenta(SqliteConnection connection)
             ventaCmd.Parameters.AddWithValue("$fecha", fecha);
             ventaCmd.Parameters.AddWithValue("$total", totalVenta);
 
-            idVenta = Convert.ToInt64(ventaCmd.ExecuteScalar() ?? 0);
+            idVenta = Convert.ToInt64(
+                ventaCmd.ExecuteScalar() ?? 0
+            );
         }
+
+        // INSERTAR DETALLE DE VENTA
 
         using (var detalleCmd = connection.CreateCommand())
         {
@@ -536,6 +643,8 @@ static void RegistrarVenta(SqliteConnection connection)
 
             detalleCmd.ExecuteNonQuery();
         }
+
+        // DESCONTAR STOCK
 
         using (var stockCmd = connection.CreateCommand())
         {
@@ -558,25 +667,37 @@ static void RegistrarVenta(SqliteConnection connection)
             }
         }
 
+        // CONFIRMAR TRANSACCION
+
         transaction.Commit();
 
-        Console.WriteLine(
-            $"Venta #{idVenta} registrada " +
-            $"({nombreMedicamento} x{cantidad}). " +
-            $"Total: ${totalVenta:0.00}"
-        );
+        Console.WriteLine("\nVenta registrada correctamente.");
+        Console.WriteLine($"Numero de venta: {idVenta}");
+        Console.WriteLine($"Medicamento: {nombreMedicamento}");
+        Console.WriteLine($"Cantidad: {cantidad}");
+        Console.WriteLine($"Precio unitario: ${precioUnitario:0.00}");
+        Console.WriteLine($"Total: ${totalVenta:0.00}");
+    }
+    catch (SqliteException ex)
+    {
+        try { transaction.Rollback();
+        } catch { // La transaccion pudo haber finalizado.
+        }
+
+        Console.WriteLine($"Error de SQLite al registrar la venta: {ex.Message}");
     }
     catch (Exception ex)
     {
-        transaction.Rollback();
+        try { transaction.Rollback();
+        } catch { // La transaccion pudo haber finalizado.
+        }
 
-        Console.WriteLine(
-            $"Error al registrar la venta: {ex.Message}"
-        );
+        Console.WriteLine($"Error al registrar la venta: {ex.Message}");
     }
 }
 
-// LISTAR VENTAS
+// 10. LISTAR VENTAS
+
 static void ListarVentas(SqliteConnection connection)
 {
     using var cmd = connection.CreateCommand();
@@ -605,8 +726,8 @@ static void ListarVentas(SqliteConnection connection)
             $"Venta #{reader.GetInt32(0)} | " +
             $"{reader.GetString(1)} | " +
             $"{reader.GetString(2)} | " +
-            $"Cant: {reader.GetInt32(3)} | " +
-            $"Unit: ${reader.GetDouble(4):0.00} | " +
+            $"Cantidad: {reader.GetInt32(3)} | " +
+            $"Unitario: ${reader.GetDouble(4):0.00} | " +
             $"Total: ${reader.GetDouble(5):0.00}"
         );
     }
@@ -615,7 +736,8 @@ static void ListarVentas(SqliteConnection connection)
     }
 }
 
-// CONTAR MEDICAMENTOS
+// 11. CONTAR MEDICAMENTOS
+
 static void MostrarTotalMedicamentos(SqliteConnection connection)
 {
     using var cmd = connection.CreateCommand();
@@ -626,12 +748,11 @@ static void MostrarTotalMedicamentos(SqliteConnection connection)
 
     long total = Convert.ToInt64(resultado ?? 0);
 
-    Console.WriteLine(
-        $"\nTotal de medicamentos registrados: {total}"
-    );
+    Console.WriteLine($"\nTotal de medicamentos registrados: {total}");
 }
 
-// MOSTRAR CADA MEDICAMENTO VENDIDO
+// 12. MOSTRAR MEDICAMENTOS VENDIDOS
+
 static void ListarMedicamentosVendidos(SqliteConnection connection)
 {
     using var cmd = connection.CreateCommand();
@@ -648,7 +769,7 @@ static void ListarMedicamentosVendidos(SqliteConnection connection)
 
     using var reader = cmd.ExecuteReader();
 
-    Console.WriteLine("\n--- DETALLE DE MEDICAMENTOS VENDIDOS ---");
+    Console.WriteLine("\n--- MEDICAMENTOS VENDIDOS ---");
 
     bool hayDatos = false;
 
@@ -660,11 +781,11 @@ static void ListarMedicamentosVendidos(SqliteConnection connection)
             $"Venta #{reader.GetInt32(0)} | " +
             $"{reader.GetString(1)} | " +
             $"{reader.GetString(2)} | " +
-            $"Cant: {reader.GetInt32(3)} | " +
-            $"${reader.GetDouble(4):0.00}"
+            $"Cantidad: {reader.GetInt32(3)} | " +
+            $"Precio: ${reader.GetDouble(4):0.00}"
         );
     }
 
-    if (!hayDatos) { Console.WriteLine("No hay medicamentos vendidos.");
+    if (!hayDatos) {Console.WriteLine("No hay medicamentos vendidos.");
     }
 }
