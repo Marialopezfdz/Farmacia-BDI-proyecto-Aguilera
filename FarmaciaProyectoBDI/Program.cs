@@ -33,6 +33,8 @@ try
         Console.WriteLine("10. Editar medicamento");
         Console.WriteLine("11. Eliminar proveedor");
         Console.WriteLine("12. Eliminar medicamento");
+        Console.WriteLine("13. Consultar proveedor por ID");
+        Console.WriteLine("14. Consultar medicamento por ID");
         Console.WriteLine("0. Salir");
         Console.WriteLine("=================================");
         Console.Write("Elige una opcion: ");
@@ -79,6 +81,12 @@ try
                 case "12": EliminarMedicamento(connection);
                     break;
 
+                case "13": ConsultarProveedorPorId(connection);
+                    break;
+
+                case "14": ConsultarMedicamentoPorId(connection);
+                    break;
+
                 case "0":
                     salir = true;
                     Console.WriteLine("Saliendo del sistema...");
@@ -122,18 +130,25 @@ static void RegistrarProveedor(SqliteConnection connection)
         return;
     }
 
-    using var cmd = connection.CreateCommand();
+    try
+    {
+        using var cmd = connection.CreateCommand();
 
-    cmd.CommandText = @"
-        INSERT INTO Proveedor (nombre, telefono)
-        VALUES ($nombre, $telefono);";
+        cmd.CommandText = @"
+            INSERT INTO Proveedor (nombre, telefono)
+            VALUES ($nombre, $telefono);";
 
-    cmd.Parameters.AddWithValue("$nombre", nombre);
-    cmd.Parameters.AddWithValue("$telefono", telefono);
+        cmd.Parameters.AddWithValue("$nombre", nombre);
+        cmd.Parameters.AddWithValue("$telefono", telefono);
 
-    cmd.ExecuteNonQuery();
+        cmd.ExecuteNonQuery();
 
-    Console.WriteLine("Proveedor registrado correctamente.");
+        Console.WriteLine("Proveedor registrado correctamente.");
+    }
+    catch (SqliteException ex)
+    {
+        Console.WriteLine($"Error de SQLite al registrar proveedor: {ex.Message}");
+    }
 }
 
 // 2. LISTAR PROVEEDORES
@@ -205,20 +220,27 @@ static void RegistrarMedicamento(SqliteConnection connection)
         return;
     }
 
-    using var cmd = connection.CreateCommand();
+    try
+    {
+        using var cmd = connection.CreateCommand();
 
-    cmd.CommandText = @"
-        INSERT INTO Medicamento (nombre, tipo, precio, stock)
-        VALUES ($nombre, $tipo, $precio, $stock);";
+        cmd.CommandText = @"
+            INSERT INTO Medicamento (nombre, tipo, precio, stock)
+            VALUES ($nombre, $tipo, $precio, $stock);";
 
-    cmd.Parameters.AddWithValue("$nombre", nombre);
-    cmd.Parameters.AddWithValue("$tipo", tipo);
-    cmd.Parameters.AddWithValue("$precio", precio);
-    cmd.Parameters.AddWithValue("$stock", stock);
+        cmd.Parameters.AddWithValue("$nombre", nombre);
+        cmd.Parameters.AddWithValue("$tipo", tipo);
+        cmd.Parameters.AddWithValue("$precio", precio);
+        cmd.Parameters.AddWithValue("$stock", stock);
 
-    cmd.ExecuteNonQuery();
+        cmd.ExecuteNonQuery();
 
-    Console.WriteLine("Medicamento registrado correctamente.");
+        Console.WriteLine("Medicamento registrado correctamente.");
+    }
+    catch (SqliteException ex)
+    {
+        Console.WriteLine($"Error de SQLite al registrar medicamento: {ex.Message}");
+    }
 }
 
 // 4. LISTAR MEDICAMENTOS
@@ -309,21 +331,28 @@ static void EditarProveedor(SqliteConnection connection)
     if (string.IsNullOrWhiteSpace(telefonoNuevo))
         telefonoNuevo = telefonoActual;
 
-    using var cmd = connection.CreateCommand();
+    try
+    {
+        using var cmd = connection.CreateCommand();
 
-    cmd.CommandText = @"
-        UPDATE Proveedor
-        SET nombre = $nombre,
-            telefono = $telefono
-        WHERE id_proveedor = $id;";
+        cmd.CommandText = @"
+            UPDATE Proveedor
+            SET nombre = $nombre,
+                telefono = $telefono
+            WHERE id_proveedor = $id;";
 
-    cmd.Parameters.AddWithValue("$nombre", nombreNuevo);
-    cmd.Parameters.AddWithValue("$telefono", telefonoNuevo);
-    cmd.Parameters.AddWithValue("$id", id);
+        cmd.Parameters.AddWithValue("$nombre", nombreNuevo);
+        cmd.Parameters.AddWithValue("$telefono", telefonoNuevo);
+        cmd.Parameters.AddWithValue("$id", id);
 
-    cmd.ExecuteNonQuery();
+        cmd.ExecuteNonQuery();
 
-    Console.WriteLine("Proveedor actualizado correctamente.");
+        Console.WriteLine("Proveedor actualizado correctamente.");
+    }
+    catch (SqliteException ex)
+    {
+        Console.WriteLine($"Error de SQLite al editar proveedor: {ex.Message}");
+    }
 }
 
 // 6. EDITAR MEDICAMENTO
@@ -419,25 +448,32 @@ static void EditarMedicamento(SqliteConnection connection)
         }
     }
 
-    using var cmd = connection.CreateCommand();
+    try
+    {
+        using var cmd = connection.CreateCommand();
 
-    cmd.CommandText = @"
-        UPDATE Medicamento
-        SET nombre = $nombre,
-            tipo = $tipo,
-            precio = $precio,
-            stock = $stock
-        WHERE id_medicamento = $id;";
+        cmd.CommandText = @"
+            UPDATE Medicamento
+            SET nombre = $nombre,
+                tipo = $tipo,
+                precio = $precio,
+                stock = $stock
+            WHERE id_medicamento = $id;";
 
-    cmd.Parameters.AddWithValue("$nombre", nombreNuevo);
-    cmd.Parameters.AddWithValue("$tipo", tipoNuevo);
-    cmd.Parameters.AddWithValue("$precio", precioNuevo);
-    cmd.Parameters.AddWithValue("$stock", stockNuevo);
-    cmd.Parameters.AddWithValue("$id", id);
+        cmd.Parameters.AddWithValue("$nombre", nombreNuevo);
+        cmd.Parameters.AddWithValue("$tipo", tipoNuevo);
+        cmd.Parameters.AddWithValue("$precio", precioNuevo);
+        cmd.Parameters.AddWithValue("$stock", stockNuevo);
+        cmd.Parameters.AddWithValue("$id", id);
 
-    cmd.ExecuteNonQuery();
+        cmd.ExecuteNonQuery();
 
-    Console.WriteLine("Medicamento actualizado correctamente.");
+        Console.WriteLine("Medicamento actualizado correctamente.");
+    }
+    catch (SqliteException ex)
+    {
+        Console.WriteLine($"Error de SQLite al editar medicamento: {ex.Message}");
+    }
 }
 
 // 7. ELIMINAR PROVEEDOR
@@ -462,18 +498,25 @@ static void EliminarProveedor(SqliteConnection connection)
         return;
     }
 
-    using var cmd = connection.CreateCommand();
+    try
+    {
+        using var cmd = connection.CreateCommand();
 
-    cmd.CommandText = @"
-        DELETE FROM Proveedor
-        WHERE id_proveedor = $id;";
+        cmd.CommandText = @"
+            DELETE FROM Proveedor
+            WHERE id_proveedor = $id;";
 
-    cmd.Parameters.AddWithValue("$id", id);
+        cmd.Parameters.AddWithValue("$id", id);
 
-    int filas = cmd.ExecuteNonQuery();
+        int filas = cmd.ExecuteNonQuery();
 
-    if (filas > 0) { Console.WriteLine("Proveedor eliminado correctamente.");
-    } else { Console.WriteLine("No existe un proveedor con ese ID.");
+        if (filas > 0) { Console.WriteLine("Proveedor eliminado correctamente.");
+        } else { Console.WriteLine("No existe un proveedor con ese ID.");
+        }
+    }
+    catch (SqliteException ex)
+    {
+        Console.WriteLine($"Error de SQLite al eliminar proveedor: {ex.Message}");
     }
 }
 
@@ -499,18 +542,111 @@ static void EliminarMedicamento(SqliteConnection connection)
         return;
     }
 
-    using var cmd = connection.CreateCommand();
+    try
+    {
+        using var cmd = connection.CreateCommand();
 
-    cmd.CommandText = @"
-        DELETE FROM Medicamento
-        WHERE id_medicamento = $id;";
+        cmd.CommandText = @"
+            DELETE FROM Medicamento
+            WHERE id_medicamento = $id;";
 
-    cmd.Parameters.AddWithValue("$id", id);
+        cmd.Parameters.AddWithValue("$id", id);
 
-    int filas = cmd.ExecuteNonQuery();
+        int filas = cmd.ExecuteNonQuery();
 
-    if (filas > 0) { Console.WriteLine("Medicamento eliminado correctamente.");
-    } else { Console.WriteLine("No existe un medicamento con ese ID.");
+        if (filas > 0) { Console.WriteLine("Medicamento eliminado correctamente.");
+        } else { Console.WriteLine("No existe un medicamento con ese ID.");
+        }
+    }
+    catch (SqliteException ex)
+    {
+        Console.WriteLine($"Error de SQLite al eliminar medicamento: {ex.Message}");
+    }
+}
+
+// 13. CONSULTAR PROVEEDOR POR ID
+
+static void ConsultarProveedorPorId(SqliteConnection connection)
+{
+    Console.Write("\nID del proveedor: ");
+
+    if (!int.TryParse(Console.ReadLine(), out int id))
+    {
+        Console.WriteLine("ID no valido.");
+        return;
+    }
+
+    try
+    {
+        using var cmd = connection.CreateCommand();
+
+        cmd.CommandText = @"
+            SELECT id_proveedor, nombre, telefono
+            FROM Proveedor
+            WHERE id_proveedor = $id;";
+
+        cmd.Parameters.AddWithValue("$id", id);
+
+        using var reader = cmd.ExecuteReader();
+
+        if (!reader.Read())
+        {
+            Console.WriteLine("No existe un proveedor con ese ID.");
+            return;
+        }
+
+        Console.WriteLine("\n--- DATOS DEL PROVEEDOR ---");
+        Console.WriteLine($"ID:       {reader.GetInt32(0)}");
+        Console.WriteLine($"Nombre:   {reader.GetString(1)}");
+        Console.WriteLine($"Telefono: {reader.GetString(2)}");
+    }
+    catch (SqliteException ex)
+    {
+        Console.WriteLine($"Error de SQLite al consultar proveedor: {ex.Message}");
+    }
+}
+
+// 14. CONSULTAR MEDICAMENTO POR ID
+
+static void ConsultarMedicamentoPorId(SqliteConnection connection)
+{
+    Console.Write("\nID del medicamento: ");
+
+    if (!int.TryParse(Console.ReadLine(), out int id))
+    {
+        Console.WriteLine("ID no valido.");
+        return;
+    }
+
+    try
+    {
+        using var cmd = connection.CreateCommand();
+
+        cmd.CommandText = @"
+            SELECT id_medicamento, nombre, tipo, precio, stock
+            FROM Medicamento
+            WHERE id_medicamento = $id;";
+
+        cmd.Parameters.AddWithValue("$id", id);
+
+        using var reader = cmd.ExecuteReader();
+
+        if (!reader.Read())
+        {
+            Console.WriteLine("No existe un medicamento con ese ID.");
+            return;
+        }
+
+        Console.WriteLine("\n--- DATOS DEL MEDICAMENTO ---");
+        Console.WriteLine($"ID:     {reader.GetInt32(0)}");
+        Console.WriteLine($"Nombre: {reader.GetString(1)}");
+        Console.WriteLine($"Tipo:   {reader.GetString(2)}");
+        Console.WriteLine($"Precio: ${reader.GetDouble(3):0.00}");
+        Console.WriteLine($"Stock:  {reader.GetInt32(4)}");
+    }
+    catch (SqliteException ex)
+    {
+        Console.WriteLine($"Error de SQLite al consultar medicamento: {ex.Message}");
     }
 }
 
